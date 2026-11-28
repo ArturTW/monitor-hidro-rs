@@ -1,0 +1,35 @@
+name: monitor_hidro_rs
+description: Aplicativo de monitoramento hidrometeorológico e risco de enchentes.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Requisições HTTP para a API da Defesa Civil RS
+  http: ^1.2.2
+
+  # Mapa interativo gratuito com OpenStreetMap
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  # Gráficos de histórico das medições
+  fl_chart: ^0.69.0
+
+  # Armazenamento local das estações favoritas
+  shared_preferences: ^2.3.2
+
+  # Notificações locais no Android
+  flutter_local_notifications: ^18.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
