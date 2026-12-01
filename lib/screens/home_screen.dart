@@ -67,7 +67,7 @@ class HomeScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.notifications_active_outlined),
-            tooltip: 'Testar Notificação (HM-07)',
+            tooltip: 'Testar Notificação',
             onPressed: () async {
               await NotificacaoService().testarNotificacao();
               if (context.mounted) {
@@ -149,7 +149,7 @@ class HomeScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          // Barra de última atualização (HM-09) e aviso se estiver em modo Mock
+          // Barra de última atualização e aviso se estiver em modo Mock
           Container(
             color: Colors.blue.shade50,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -179,7 +179,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
 
-          // Resumo visual por status (HM-01)
+          // Resumo visual por status
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(

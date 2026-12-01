@@ -68,7 +68,13 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + MediaQuery.of(context).padding.bottom,
+        ),
         children: [
           // Cabeçalho da estação
           Text(
@@ -77,11 +83,11 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
           ),
           const SizedBox(height: 12),
 
-          // HM-08: Card de Potencial Risco de Alagamento
+          // Card de Potencial Risco de Alagamento
           RiscoAlagamentoCard(estacao: e),
           const SizedBox(height: 16),
 
-          // HM-03: Nível do Rio e Chuva Acumulada
+          // Nível do Rio e Chuva Acumulada
           const Text(
             'Medições Hidrológicas',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
@@ -118,7 +124,7 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
             ],
           ),
 
-          // HM-03: Dados Meteorológicos Extras retornados pela API
+          // Dados Meteorológicos Extras retornados pela API
           const SizedBox(height: 16),
           const Text(
             'Condições Meteorológicas',
@@ -156,29 +162,39 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
             ),
           ),
 
-          // HM-04 e HM-05: Gráfico Histórico com filtro de período
+          // Gráfico Histórico com filtro de período
           const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Histórico de Medições',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 24, label: Text('24h')),
-                  ButtonSegment(value: 48, label: Text('48h')),
-                  ButtonSegment(value: 72, label: Text('72h')),
-                ],
-                selected: {_periodoHoras},
-                onSelectionChanged: (novo) {
-                  setState(() => _periodoHoras = novo.first);
-                  _carregarHistorico();
-                },
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment(value: 24, label: Text('24h')),
+                    ButtonSegment(value: 48, label: Text('48h')),
+                    ButtonSegment(value: 72, label: Text('72h')),
+                  ],
+                  selected: {_periodoHoras},
+                  onSelectionChanged: (novo) {
+                    setState(() {
+                      _periodoHoras = novo.first;
+                    });
+                    _carregarHistorico();
+                  },
+                ),
               ),
             ],
           ),
+          
           if (e.nivelRio != null)
             Row(
               children: [
@@ -200,10 +216,10 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
           const SizedBox(height: 8),
           _construirGrafico(),
 
-          // HM-06: Tabela de Limiares de Alerta
+          // Tabela de Limiares de Alerta
           const SizedBox(height: 20),
           const Text(
-            'Limiares de Chuva Acumulada (HM-06)',
+            'Limiares de Chuva Acumulada',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -247,7 +263,7 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
   Widget _construirGrafico() {
     if (_carregandoHistorico) {
       return const SizedBox(
-        height: 180,
+        height: 220,
         child: Center(child: CircularProgressIndicator()),
       );
     }
@@ -275,23 +291,88 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
       spots.add(FlSpot(i.toDouble(), valor));
     }
 
+    final double intervaloX = _historico.length <= 5
+        ? 1
+        : (_historico.length / 4).ceilToDouble();
+
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 20, 20, 12),
+        padding: const EdgeInsets.fromLTRB(12, 16, 20, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Unidade de medida: $unidade',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _mostrarNivelRioNoGrafico ? 'Nível do Rio' : 'Precipitação',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1565C0).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Unidade: $unidade',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1565C0),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             SizedBox(
-              height: 200,
+              height: 230,
               child: LineChart(
                 LineChartData(
-                  gridData: const FlGridData(show: true),
-                  borderData: FlBorderData(show: true),
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (value) => FlLine(
+                      color: Colors.grey.shade300,
+                      strokeWidth: 1,
+                    ),
+                  ),
+                  borderData: FlBorderData(
+                    show: true,
+                    border: Border(
+                      bottom: BorderSide(color: Colors.grey.shade400),
+                      left: BorderSide(color: Colors.grey.shade400),
+                    ),
+                  ),
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      getTooltipItems: (touchedSpots) {
+                        return touchedSpots.map((spot) {
+                          final idx = spot.x.toInt();
+                          if (idx < 0 || idx >= _historico.length) return null;
+                          final dt = _historico[idx].dataHora;
+                          final dataStr =
+                              '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} '
+                              '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+                          final valorStr = _mostrarNivelRioNoGrafico
+                              ? '${spot.y.toStringAsFixed(2)} m'
+                              : '${spot.y.toStringAsFixed(1)} mm';
+                          return LineTooltipItem(
+                            '$dataStr\n$valorStr',
+                            const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          );
+                        }).toList();
+                      },
+                    ),
+                  ),
                   titlesData: FlTitlesData(
                     topTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
@@ -299,22 +380,61 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                     rightTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 46, // Mais folga para números + casas decimais
+                        getTitlesWidget: (value, meta) {
+                          if (value == meta.min || value == meta.max) {
+                            return const SizedBox.shrink();
+                          }
+                          final texto = _mostrarNivelRioNoGrafico
+                              ? value.toStringAsFixed(1)
+                              : value.toStringAsFixed(0);
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: Text(
+                              texto,
+                              textAlign: TextAlign.right,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 28,
-                        interval: (_historico.length / 4).ceilToDouble().clamp(1, 10),
+                        reservedSize: 38, // Espaço suficiente para 2 linhas
+                        interval: intervaloX,
                         getTitlesWidget: (value, meta) {
                           final idx = value.toInt();
                           if (idx < 0 || idx >= _historico.length) {
                             return const SizedBox.shrink();
                           }
+                          // Evita encavalar o penúltimo label com o último
+                          if (idx != _historico.length - 1 &&
+                              (_historico.length - 1 - idx) < (intervaloX * 0.6)) {
+                            return const SizedBox.shrink();
+                          }
                           final dt = _historico[idx].dataHora;
-                          final hora =
-                              '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} ${dt.hour.toString().padLeft(2, '0')}h';
+                          final label =
+                              '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}\n'
+                              '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: Text(hora, style: const TextStyle(fontSize: 10)),
+                            child: Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 10,
+                                height: 1.2,
+                                color: Colors.grey.shade800,
+                              ),
+                            ),
                           );
                         },
                       ),
@@ -324,9 +444,11 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                     LineChartBarData(
                       spots: spots,
                       isCurved: true,
+                      preventCurveOverShooting: true,
                       color: const Color(0xFF1565C0),
-                      barWidth: 3,
-                      dotData: const FlDotData(show: true),
+                      barWidth: 2.5,
+                      // Só mostra bolinhas se houver poucos pontos para não poluir
+                      dotData: FlDotData(show: _historico.length <= 24),
                       belowBarData: BarAreaData(
                         show: true,
                         color: const Color(0xFF1565C0).withValues(alpha: 0.15),

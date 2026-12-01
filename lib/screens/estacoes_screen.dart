@@ -41,7 +41,7 @@ class _EstacoesScreenState extends State<EstacoesScreen> {
     final regioes = <String>{'Todas', ...widget.estacoes.map((e) => e.regiao)}.toList();
     final tipos = ['Todos', 'Hidrometeorológica', 'Fluviométrica', 'Meteorológica'];
 
-    // Aplica busca e filtros (HM-05)
+    // Aplica busca e filtros
     final estacoesFiltradas = widget.estacoes.where((e) {
       final termo = _textoBusca.toLowerCase().trim();
       final bateBusca = termo.isEmpty ||
@@ -60,7 +60,7 @@ class _EstacoesScreenState extends State<EstacoesScreen> {
       appBar: AppBar(
         title: const Text('Estações de Monitoramento'),
         actions: [
-          // Botão para alternar entre Lista e Mapa (HM-02)
+          // Botão para alternar entre Lista e Mapa
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: Colors.white),
             onPressed: () => setState(() => _exibirMapa = !_exibirMapa),
@@ -71,7 +71,7 @@ class _EstacoesScreenState extends State<EstacoesScreen> {
       ),
       body: Column(
         children: [
-          // Campo de busca e dropdowns de filtro (HM-05)
+          // Campo de busca e dropdowns de filtro
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
             child: TextField(
@@ -200,7 +200,7 @@ class _EstacoesScreenState extends State<EstacoesScreen> {
     );
   }
 
-  /// Mapa interativo com OpenStreetMap e pinos coloridos conforme o alerta (HM-02).
+  /// Mapa interativo com OpenStreetMap e pinos coloridos conforme o alerta
   Widget _construirMapa(List<Estacao> estacoesFiltradas) {
     // Centraliza no Rio Grande do Sul
     const centroRS = LatLng(-29.75, -52.0);

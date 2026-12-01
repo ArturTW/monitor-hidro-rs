@@ -37,7 +37,7 @@ extension NivelAlertaInfo on NivelAlerta {
     }
   }
 
-  /// Texto usado no card de potencial risco de alagamento (HM-08).
+  /// Texto usado no card de potencial risco de alagamento.
   String get descricaoRiscoAlagamento {
     switch (this) {
       case NivelAlerta.normal:
@@ -52,7 +52,7 @@ extension NivelAlertaInfo on NivelAlerta {
   }
 }
 
-/// Ponto individual de medição para montar o gráfico histórico (HM-04).
+/// Ponto individual de medição para montar o gráfico histórico.
 class MedicaoHistorico {
   final DateTime dataHora;
   final double chuvaMm;
@@ -79,7 +79,7 @@ class MedicaoHistorico {
 
 /// Modelo principal de uma estação hidrometeorológica.
 class Estacao {
-  // Limiares fixos de chuva acumulada (HM-06)
+  // Limiares fixos de chuva acumulada
   static const double limiarAtencao24h = 30.0;
   static const double limiarAtencao48h = 50.0;
   static const double limiarAtencao72h = 60.0;
@@ -112,7 +112,7 @@ class Estacao {
   final double? tendenciaRio;
   final int statusInundacaoApi;
 
-  // Dados meteorológicos extras retornados pela API (HM-03)
+  // Dados meteorológicos extras retornados pela API
   final double? temperatura;
   final double? umidade;
   final double? pressaoAtmosferica;
@@ -122,7 +122,7 @@ class Estacao {
   final DateTime? ultimaAtualizacao;
   final bool emManutencao;
 
-  // Lista de medições para o gráfico (carregada sob demanda na tela de detalhes)
+  // Lista de medições para o gráfico
   List<MedicaoHistorico> historico;
 
   Estacao({
@@ -151,7 +151,6 @@ class Estacao {
   });
 
   /// Calcula o nível de alerta pela regra de chuva acumulada.
-  /// Verifica sempre do maior nível para o menor.
   NivelAlerta calcularNivelAlerta() {
     if (mm24 >= limiarEmergencia24h ||
         mm48 >= limiarEmergencia48h ||
@@ -176,7 +175,7 @@ class Estacao {
 
   NivelAlerta get nivelAlerta => calcularNivelAlerta();
 
-  /// Indica se os dados estão atrasados (mais de 3 horas sem atualização) para o HM-09.
+  /// Indica se os dados estão atrasados (mais de 3 horas sem atualização).
   bool get dadosAtrasados {
     if (ultimaAtualizacao == null) return true;
     final diferenca = DateTime.now().difference(ultimaAtualizacao!);
@@ -202,7 +201,7 @@ class Estacao {
     final local = (nameObj['local'] ?? '').toString().trim();
     final nomeCompleto = local.isNotEmpty ? '$general - $local' : general;
 
-    // Define um tipo amigável para os filtros (HM-05)
+    // Define um tipo amigável para os filtros
     final temRio = filterRelacao['tem_nivel_do_rio'] == true;
     final temChuva = filterRelacao['tem_chuva_acumulada'] == true;
     String tipoFormatado = (json['type'] ?? 'HidroMeteo').toString();

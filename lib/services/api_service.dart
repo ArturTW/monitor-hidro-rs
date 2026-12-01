@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../models/estacao.dart';
 
-/// Resultado da busca na API contendo as estações e o horário da consulta (HM-09).
+/// Resultado da busca na API contendo as estações e o horário da consulta .
 class ResultadoApiEstacoes {
   final List<Estacao> estacoes;
   final DateTime dataConsulta;
@@ -15,6 +15,7 @@ class ResultadoApiEstacoes {
     required this.dataConsulta,
     required this.usandoMock,
   });
+
 }
 
 class ApiService {
@@ -25,278 +26,284 @@ class ApiService {
   static const String _graphqlUrl =
       'https://redehidrometeorologica.defesacivil.rs.gov.br/graphql';
 
-  /// Query GraphQL 1: Busca todas as estações e suas medições atuais (`tags_data`).
+  static ResultadoApiEstacoes? _cacheEstacoes;
+  static DateTime? _ultimaRequisicaoEstacoes;
+
+  static final Map<String, List<MedicaoHistorico>> _cacheHistorico72h = {};
+  static final Map<String, DateTime> _ultimaRequisicaoHistorico = {};
+
+  /// Query GraphQL 1: Busca todas as estações atuais da Defesa Civil RS.
   static const String _queryTagsData = '''
-    query Tags_data {
-      tags_data(clients: ["casa-militar-defesa-civil-rs"]) {
-        qualle_meteorologia {
-          codigo
-          name {
-            prefix
-            general
-            local
-          }
-          show
-          timestamp
-          position {
-            bacia
-            latitude
-            longitude
-            regiao
-            altitude
-            filtros {
-              outros {
-                crepdec {
-                  nome {
-                    value
-                  }
-                  codigo {
-                    value
-                  }
-                }
-              }
-            }
-          }
-          data {
-            rio {
-              rio_alarmes {
-                inundacao {
-                  ativo {
-                    value
-                  }
-                  status {
-                    value
-                  }
-                }
-              }
-              rio_nome {
-                value
-              }
-              rio_nivel {
-                value
-              }
-              rio_nivel_tendencia {
-                value
-              }
-              rio_area_drenagem {
-                value
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-            chuva {
-              acumulado {
-                min005 {
+  query Tags_data {
+    tags_data(clients: ["casa-militar-defesa-civil-rs"]) {
+      qualle_meteorologia {
+        codigo
+        name {
+          prefix
+          general
+          local
+        }
+        show
+        timestamp
+        position {
+          bacia
+          latitude
+          longitude
+          regiao
+          altitude
+          filtros {
+            outros {
+              crepdec {
+                nome {
                   value
                 }
-                h001 {
-                  value
-                }
-                h003 {
-                  value
-                }
-                h006 {
-                  value
-                }
-                h012 {
-                  value
-                }
-                h024 {
-                  value
-                }
-                h048 {
-                  value
-                }
-                h168 {
-                  value
-                }
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-            pressaoatmos {
-              atual {
-                value
-              }
-              historico {
-                diaanterior {
-                  media {
-                    value
-                  }
-                }
-                diaatual {
-                  media {
-                    value
-                  }
-                }
-              }
-              tendencia {
-                value
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-            senstermica {
-              atual {
-                value
-              }
-              historico {
-                diaatual {
-                  media {
-                    value
-                  }
-                }
-                diaanterior {
-                  media {
-                    value
-                  }
-                }
-              }
-              tendencia {
-                value
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-            radiacaosolar {
-              atual {
-                value
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-            temperatura {
-              atual {
-                value
-              }
-              historico {
-                diaanterior {
-                  media {
-                    value
-                  }
-                }
-                diaatual {
-                  media {
-                    value
-                  }
-                  maxima {
-                    value
-                  }
-                  minima {
-                    value
-                  }
-                }
-              }
-              tendencia {
-                value
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-            umidade {
-              atual {
-                value
-              }
-              historico {
-                diaanterior {
-                  media {
-                    value
-                  }
-                }
-                diaatual {
-                  media {
-                    value
-                  }
-                }
-              }
-              tendencia {
-                value
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-            vento {
-              direcao {
-                value
-              }
-              velocidade_maxima {
-                value
-              }
-              velocidade_media {
-                value
-              }
-              homologacao {
-                relacao {
-                  valido {
-                    value
-                  }
-                }
-              }
-            }
-          }
-          type
-          filter {
-            relacao {
-              tem_chuva_acumulada
-              tem_nivel_do_rio
-              tem_pressao_atmosferica
-              tem_sensacao_termica
-              tem_umidade
-              tem_vazao_do_rio
-              tem_vento
-            }
-          }
-          resource {
-            estacao {
-              estado {
-                manutencao {
+                codigo {
                   value
                 }
               }
             }
           }
         }
-        proximaAtualizacaoEm
+        data {
+          rio {
+            rio_alarmes {
+              inundacao {
+                ativo {
+                  value
+                }
+                status {
+                  value
+                }
+              }
+            }
+            rio_nome {
+              value
+            }
+            rio_nivel {
+              value
+            }
+            rio_nivel_tendencia {
+              value
+            }
+            rio_area_drenagem {
+              value
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+          chuva {
+            acumulado {
+              min005 {
+                value
+              }
+              h001 {
+                value
+              }
+              h003 {
+                value
+              }
+              h006 {
+                value
+              }
+              h012 {
+                value
+              }
+              h024 {
+                value
+              }
+              h048 {
+                value
+              }
+              h168 {
+                value
+              }
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+          pressaoatmos {
+            atual {
+              value
+            }
+            historico {
+              diaanterior {
+                media {
+                  value
+                }
+              }
+              diaatual {
+                media {
+                  value
+                }
+              }
+            }
+            tendencia {
+              value
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+          senstermica {
+            atual {
+              value
+            }
+            historico {
+              diaatual {
+                media {
+                  value
+                }
+              }
+              diaanterior {
+                media {
+                  value
+                }
+              }
+            }
+            tendencia {
+              value
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+          radiacaosolar {
+            atual {
+              value
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+          temperatura {
+            atual {
+              value
+            }
+            historico {
+              diaanterior {
+                media {
+                  value
+                }
+              }
+              diaatual {
+                media {
+                  value
+                }
+                maxima {
+                  value
+                }
+                minima {
+                  value
+                }
+              }
+            }
+            tendencia {
+              value
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+          umidade {
+            atual {
+              value
+            }
+            historico {
+              diaanterior {
+                media {
+                  value
+                }
+              }
+              diaatual {
+                media {
+                  value
+                }
+              }
+            }
+            tendencia {
+              value
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+          vento {
+            direcao {
+              value
+            }
+            velocidade_maxima {
+              value
+            }
+            velocidade_media {
+              value
+            }
+            homologacao {
+              relacao {
+                valido {
+                  value
+                }
+              }
+            }
+          }
+        }
+        type
+        filter {
+          relacao {
+            tem_chuva_acumulada
+            tem_nivel_do_rio
+            tem_pressao_atmosferica
+            tem_sensacao_termica
+            tem_umidade
+            tem_vazao_do_rio
+            tem_vento
+          }
+        }
+        resource {
+          estacao {
+            estado {
+              manutencao {
+                value
+              }
+            }
+          }
+        }
       }
+      proximaAtualizacaoEm
     }
+  }
   ''';
 
-  /// Query GraphQL 2: Busca o histórico horário de uma estação (`historic`).
+  /// Query GraphQL 2: Busca o histórico horário de uma estação.
   static const String _queryHistoric = '''
     query Historic(\$stationCode: String!, \$startDate: String!, \$endDate: String!, \$interval: QueryInterval) {
       historic(
@@ -310,6 +317,17 @@ class ApiService {
       )
     }
   ''';
+
+  /// Formata DateTime no padrão "YYYY-MM-DD HH:mm:ss" esperado pela query Historic.
+  String _formatarDataApi(DateTime dt) {
+    final a = dt.year.toString().padLeft(4, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    final h = dt.hour.toString().padLeft(2, '0');
+    final min = dt.minute.toString().padLeft(2, '0');
+    final s = dt.second.toString().padLeft(2, '0');
+    return '$a-$m-$d $h:$min:$s';
+  }
 
   /// Executa um POST GraphQL genérico e retorna o mapa `data`.
   Future _executarGraphql({
@@ -338,9 +356,9 @@ class ApiService {
 
     final Map<String, dynamic> corpo = jsonDecode(response.body);
 
-    // O GraphQL pode retornar status 200 mas incluir uma lista de `errors`
     if (corpo['errors'] != null && (corpo['errors'] as List).isNotEmpty) {
-      final primeiroErro = corpo['errors'][0]['message'] ?? 'Erro na query GraphQL';
+      final primeiroErro =
+          corpo['errors'][0]['message'] ?? 'Erro na query GraphQL';
       throw Exception(primeiroErro.toString());
     }
 
@@ -348,7 +366,7 @@ class ApiService {
   }
 
   /// Busca a lista de estações atuais via GraphQL (`tags_data`).
-  Future<ResultadoApiEstacoes> buscarEstacoes() async {
+  Future<ResultadoApiEstacoes> buscarEstacoes({bool forcarAtualizacao = false}) async {
     if (usarDadosMock) {
       await Future.delayed(const Duration(milliseconds: 600));
       return ResultadoApiEstacoes(
@@ -358,9 +376,18 @@ class ApiService {
       );
     }
 
+    if (!forcarAtualizacao &&
+        _cacheEstacoes != null &&
+        _ultimaRequisicaoEstacoes != null) {
+      final segundosPassados =
+          DateTime.now().difference(_ultimaRequisicaoEstacoes!).inSeconds;
+      if (segundosPassados < 60) {
+        return _cacheEstacoes!;
+      }
+    }
+
     try {
       final data = await _executarGraphql(query: _queryTagsData);
-
       final listaBruta = data['tags_data']?['qualle_meteorologia'];
 
       if (listaBruta is! List || listaBruta.isEmpty) {
@@ -373,16 +400,27 @@ class ApiService {
           .where((e) => e.latitude != 0.0 && e.longitude != 0.0)
           .toList();
 
-      return ResultadoApiEstacoes(
+      final resultado = ResultadoApiEstacoes(
         estacoes: estacoes,
         dataConsulta: DateTime.now(),
         usandoMock: false,
       );
+
+      // Salva no cache
+      _cacheEstacoes = resultado;
+      _ultimaRequisicaoEstacoes = DateTime.now();
+
+      return resultado;
     } on SocketException {
-      throw Exception('Sem conexão com a internet. Verifique seu Wi-Fi ou dados móveis.');
+      throw Exception(
+          'Sem conexão com a internet. Verifique seu Wi-Fi ou dados móveis.');
     } on TimeoutException {
-      throw Exception('A API demorou muito para responder. Tente novamente em instantes.');
+      throw Exception(
+          'A API demorou muito para responder. Tente novamente em instantes.');
     } catch (e) {
+      if (_cacheEstacoes != null) {
+        return _cacheEstacoes!;
+      }
       throw Exception('Não foi possível carregar os dados das estações: $e');
     }
   }
@@ -397,31 +435,62 @@ class ApiService {
       return _gerarHistoricoMock(codigoEstacao, horas: horas);
     }
 
-    try {
-      final agora = DateTime.now().toUtc();
-      final inicio = agora.subtract(Duration(hours: horas));
+    final agora = DateTime.now();
+    final ultimaBusca = _ultimaRequisicaoHistorico[codigoEstacao];
+    final cacheValido = ultimaBusca != null &&
+        agora.difference(ultimaBusca).inSeconds < 60 &&
+        _cacheHistorico72h.containsKey(codigoEstacao);
 
-      final data = await _executarGraphql(
-        query: _queryHistoric,
-        variables: {
-          'codigo': codigoEstacao,
-          'start': inicio.toIso8601String(),
-          'end': agora.toIso8601String(),
-        },
-      );
+    List<MedicaoHistorico> listaCompleta72h = [];
 
-      final items = data['historic']?['items'];
+    if (cacheValido) {
+      // Usa os dados já baixados sem fazer nova requisição na API
+      listaCompleta72h = _cacheHistorico72h[codigoEstacao]!;
+    } else{
+        try {
+          final inicio = agora.subtract(const Duration(hours: 72));
 
-      if (items is List) {
-        return items
-            .map((item) => MedicaoHistorico.fromJson(item as Map<String, dynamic>))
-            .toList();
-      }
-      return [];
-    } catch (_) {
-      // Se o histórico falhar, retorna lista vazia para a tela exibir aviso amigável
-      return [];
+          final data = await _executarGraphql(
+            query: _queryHistoric,
+            variables: {
+              'stationCode': codigoEstacao,
+              'startDate': _formatarDataApi(inicio),
+              'endDate': _formatarDataApi(agora),
+              'interval': 'HOUR_1',
+            },
+          );
+
+          final dynamic historicBruto = data['historic'];
+          final dynamic decoded =
+            historicBruto is String ? jsonDecode(historicBruto) : historicBruto;
+
+          List<dynamic>? items;
+          if (decoded is List) {
+            items = decoded;
+          } else if (decoded is Map) {
+            items = (decoded['items'] ?? decoded['data']) as List<dynamic>?;
+          }
+
+          if (items != null && items.isNotEmpty) {
+            listaCompleta72h = items
+                .map((item) => MedicaoHistorico.fromJson(
+                      Map<String, dynamic>.from(item as Map),
+                    ))
+                 .toList();
+
+              // Atualiza o cache dessa estação
+             _cacheHistorico72h[codigoEstacao] = listaCompleta72h;
+            _ultimaRequisicaoHistorico[codigoEstacao] = DateTime.now();
+          }
+        } catch (e) {
+          print('[HISTORICO] Aviso (rate limit ou erro): $e');
+          listaCompleta72h = _cacheHistorico72h[codigoEstacao] ?? [];
+        }
     }
+    final limiteCorte = agora.subtract(Duration(hours: horas));
+    return listaCompleta72h
+        .where((medicao) => medicao.dataHora.isAfter(limiteCorte))
+        .toList();
   }
 
   /// Dados fictícios realistas inspirados na estrutura da API do RS (Plano B).
@@ -459,7 +528,7 @@ class ApiService {
         tipo: 'Hidrometeorológica',
         latitude: -29.5934,
         longitude: -50.9030,
-        mm24: 34.5,
+        mm24: 34.5, // Acima de 30mm -> ATENÇÃO
         mm48: 42.0,
         mm72: 49.2,
         mm168: 65.0,
@@ -480,7 +549,7 @@ class ApiService {
         tipo: 'Fluviométrica',
         latitude: -29.7175,
         longitude: -52.4258,
-        mm24: 56.0,
+        mm24: 56.0, // Acima de 50mm -> ALERTA
         mm48: 74.2,
         mm72: 85.0,
         mm168: 110.0,
@@ -501,7 +570,7 @@ class ApiService {
         tipo: 'Hidrometeorológica',
         latitude: -29.4669,
         longitude: -51.9614,
-        mm24: 88.6,
+        mm24: 88.6, // Acima de 80mm -> EMERGÊNCIA
         mm48: 112.0,
         mm72: 135.4,
         mm168: 160.0,
@@ -526,12 +595,12 @@ class ApiService {
         mm48: 14.5,
         mm72: 20.0,
         mm168: 32.0,
-        nivelRio: null,
+        nivelRio: null, // Estação apenas meteorológica
         temperatura: 17.8,
         umidade: 69.0,
         pressaoAtmosferica: 1016.0,
         ventoVelocidade: 3.2,
-        ultimaAtualizacao: agora.subtract(const Duration(hours: 4)),
+        ultimaAtualizacao: agora.subtract(const Duration(hours: 4)), // Simula dado atrasado
       ),
     ];
   }
@@ -542,6 +611,7 @@ class ApiService {
     final totalPontos = horas <= 24 ? 8 : (horas <= 48 ? 12 : 16);
     final intervaloHoras = (horas / totalPontos).ceil();
 
+    // Ajusta intensidade conforme a estação mockada
     double fator = 1.0;
     if (codigo == 'DCRS-00002') fator = 3.0;
     if (codigo == 'DCRS-00003') fator = 5.5;

@@ -207,7 +207,7 @@ class SobreScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 8),
                   Text(
-                    '• Dados hidrometeorológicos: Rede de Monitoramento / API configurada no serviço.\n'
+                    '• Dados hidrometeorológicos: API de Monitoramente de Dados Hidrometeorológicos da Defesa Civil do Estado do Rio Grande do Sul.\n'
                     '• Mapas interativos: OpenStreetMap (via flutter_map).\n'
                     '• Gráficos: fl_chart.',
                     style: TextStyle(fontSize: 13.5),
