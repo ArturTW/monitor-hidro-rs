@@ -54,7 +54,7 @@ lib/
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com/SEU-USUARIO/monitor-hidro-rs.git
+   git clone https://github.com/ArturTW/monitor-hidro-rs.git
    cd monitor-hidro-rs
    ```
 
